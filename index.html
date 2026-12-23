@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZOHA PARDA</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--anor:#6e1731;--tilla:#b58a3c;--mato:#f7f5f6;--matn:#251a1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mato);color:var(--matn);font:16px/1.5 Manrope,sans-serif;padding-bottom:80px}
+h1,h2{font-family:'Cormorant Garamond',serif;margin:0}
+header{color:#fff;text-align:center;padding:28px 16px 34px;background:repeating-linear-gradient(90deg,#53102a 0,#85203f 22px,#53102a 44px);border-radius:0 0 50% 50%/0 0 22px 22px;border-bottom:4px solid var(--tilla)}
+header h1{font-size:40px}
+#til{position:absolute;right:10px;top:10px}
+main{padding:16px;max-width:600px;margin:auto}
+button,.btn{font:700 15px Manrope,sans-serif;border:1px solid var(--anor);background:#fff;color:var(--anor);padding:10px 14px;border-radius:8px;text-decoration:none;display:inline-block}
+.asosiy,.on{background:var(--anor);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+.chips button{white-space:nowrap}
+section.tur{margin:18px 0 28px}
+.rasmlar{display:flex;gap:8px;overflow-x:auto;margin:8px 0;scroll-snap-type:x mandatory}
+.rasmlar img{width:78%;height:300px;object-fit:cover;border-radius:10px;scroll-snap-align:start;flex:none}
+label{display:block;font-weight:700;margin-top:14px}
+input,select,textarea{width:100%;font:16px Manrope,sans-serif;padding:11px;margin-top:4px;border:1px solid #c9bcc1;border-radius:8px;background:#fff;color:var(--matn)}
+input[type=checkbox]{width:auto;margin-right:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:10px;background:#fff;border-top:1px solid #e3d9dd}
+nav button{flex:1;padding:10px 4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><button id="til">RU</button><h1>ZOHA PARDA</h1></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script>
+// Apps Script havolasini shu yerga qo'ying
+const SERVER = "BU_YERGA_HAVOLA";
+
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+
+const TUR = {
+ mehmon:["Mehmonxona pardalari","Шторы для гостиной"],
+ sarpo:["Kelinlarga sarpo uchun pardalar","Шторы в приданое невесты"],
+ bola:["Bolalar xonasi pardalari","Шторы для детской"],
+ klassik:["Klassik pardalar","Классические шторы"],
+ jalyuzi:["Jalyuzi","Жалюзи"],
+ moda:["Moda pardalar","Модные шторы"]
+};
+const MATO = ["Zarli kadefin","Kadefin","Jakart","Shannel","Feya Setka","Gablin"];
+const T = {
+ kat:["Katalog","Каталог"], zak:["Buyurtma","Заказ"], al:["Aloqa","Контакты"],
+ hamma:["Barchasi","Все"], tanla:["Shu turga buyurtma","Заказать эти шторы"],
+ tur:["Parda turi","Вид штор"], mato:["Mato","Ткань"], mas:["Maslahat kerak","Нужен совет"],
+ eni:["Eni (sm)","Ширина (см)"], boyi:["Bo‘yi (sm)","Высота (см)"],
+ olchash:["O‘lchab berish kerak","Нужен замер"], soni:["Soni","Количество"],
+ ism:["Ismingiz","Ваше имя"], tel:["Telefon raqamingiz","Ваш телефон"], izoh:["Izoh","Комментарий"],
+ yubor:["Buyurtmani yuborish","Отправить заказ"], ketdi:["Yuborilmoqda…","Отправляется…"],
+ ok:["Buyurtma yuborildi. Siz bilan bog‘lanamiz.","Заказ отправлен. Мы с вами свяжемся."],
+ xato:["Yuborilmadi. Qayta urinib ko‘ring yoki qo‘ng‘iroq qiling.","Не отправлено. Попробуйте ещё раз или позвоните."],
+ olcham:["Eni va bo‘yini yozing yoki «O‘lchab berish kerak»ni belgilang.","Укажите ширину и высоту или отметьте «Нужен замер»."],
+ narx:["Narxni bilish uchun bog‘laning.","Свяжитесь с нами, чтобы узнать цену."],
+ manzil:["Toza bozor, Qipchoq krugidan tushaverishda chap qo‘lda, oynali 1-do‘kon","Тоза базар, спускаясь от кольца Кипчак, слева, стеклянный магазин № 1"],
+ vaqt:["Har kuni 9:00 dan 19:00 gacha","Ежедневно с 9:00 до 19:00"],
+ qil:["Qo‘ng‘iroq qilish","Позвонить"], nus:["Raqamni nusxalash","Скопировать номер"]
+};
+let L=0, sahifa="kat", filtr="", tanlangan="mehmon";
+const $=id=>document.getElementById(id), t=k=>T[k][L];
+const opt=(v,n,s)=>`<option value="${v}"${v===s?" selected":""}>${n}</option>`;
+const maydon=(id,k,qosh="")=>`<label>${t(k)}<input id="${id}" ${qosh}></label>`;
+
+function chiz(){
+ const m=$("m");
+ $("til").textContent=L?"UZ":"RU";
+ $("nav").innerHTML=["kat","zak","al"].map(k=>`<button class="${k===sahifa?"on":""}" onclick="och('${k}')">${t(k)}</button>`).join("");
+ if(sahifa==="kat"){
+  m.innerHTML=`<div class="chips">${["",...Object.keys(TUR)].map(k=>`<button class="${k===filtr?"on":""}" onclick="filtr='${k}';chiz()">${k?TUR[k][L]:t("hamma")}</button>`).join("")}</div>
+  <p>${t("narx")}</p>`+Object.keys(TUR).filter(k=>!filtr||k===filtr).map(k=>`<section class="tur"><h2>${TUR[k][L]}</h2>
+  <div class="rasmlar">${[1,2,3,4,5].map(i=>`<img src="${k}/${k}${i}.jpg" alt="${TUR[k][L]}" loading="lazy" onerror="this.remove()">`).join("")}</div>
+  <button class="asosiy" onclick="tanlangan='${k}';och('zak')">${t("tanla")}</button></section>`).join("");
+ } else if(sahifa==="zak"){
+  m.innerHTML=`<label>${t("tur")}<select id="tur">${Object.keys(TUR).map(k=>opt(k,TUR[k][L],tanlangan)).join("")}</select></label>
+  <label>${t("mato")}<select id="mato">${opt("Maslahat kerak",t("mas"))}${MATO.map(x=>opt(x,x)).join("")}</select></label>
+  ${maydon("eni","eni",'type="number" min="1"')}${maydon("boyi","boyi",'type="number" min="1"')}
+  <label><input type="checkbox" id="olchash">${t("olchash")}</label>
+  ${maydon("soni","soni",'type="number" min="1" value="1"')}${maydon("ism","ism",'maxlength="60"')}
+  ${maydon("tel","tel",'type="tel" value="+998" maxlength="20"')}
+  <label>${t("izoh")}<textarea id="izoh" rows="3" maxlength="500"></textarea></label>
+  <p id="holat" role="status"></p><button class="asosiy" id="yubor" onclick="yubor()">${t("yubor")}</button>`;
+ } else {
+  m.innerHTML=`<h2>${t("al")}</h2><p>${t("manzil")}</p><p>${t("vaqt")}</p><p><b>+998 94 804 84 84</b></p>
+  <a class="btn asosiy" href="tel:+998948048484">${t("qil")}</a> <button onclick="navigator.clipboard.writeText('+998948048484')">${t("nus")}</button>`;
+ }
+}
+function och(k){sahifa=k;chiz();scrollTo(0,0)}
+$("til").onclick=()=>{
+ const eski={};
+ document.querySelectorAll("#m input,#m select,#m textarea").forEach(e=>eski[e.id]=e.type==="checkbox"?e.checked:e.value);
+ L=1-L;chiz();
+ for(const id in eski){const e=$(id);if(e)e[e.type==="checkbox"?"checked":"value"]=eski[id]}
+};
+async function yubor(){
+ const v=id=>$(id).value.trim(), h=$("holat"), b=$("yubor");
+ const olchash=$("olchash").checked;
+ if(!olchash&&!(v("eni")>0&&v("boyi")>0)){h.textContent=t("olcham");return}
+ if(!v("ism")||v("tel").replace(/\D/g,"").length<9){h.textContent=t("ism")+", "+t("tel")+"?";return}
+ b.disabled=true;h.textContent=t("ketdi");
+ try{
+  const r=await fetch(SERVER,{method:"POST",body:JSON.stringify({initData:tg?.initData||"",
+   tur:TUR[v("tur")][0],mato:v("mato"),eni:v("eni"),boyi:v("boyi"),olchash,soni:v("soni"),ism:v("ism"),tel:v("tel"),izoh:v("izoh"),til:L?"ruscha":"o‘zbekcha"})});
+  if(!(await r.json()).ok) throw 0;
+  $("m").innerHTML=`<h2>${t("ok")}</h2>`;
+ }catch(e){h.textContent=t("xato");b.disabled=false}
+}
+chiz();
+</script>
+</body>
+</html>
