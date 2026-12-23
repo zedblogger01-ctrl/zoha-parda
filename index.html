@@ -28,9 +28,16 @@ input[type=checkbox]{width:auto;margin-right:8px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:10px;background:#fff;border-top:1px solid #e3d9dd}
 nav button{flex:1;padding:10px 4px}
 [hidden]{display:none!important}
+.karta{background:#fff;border:1px solid #e6d3b0;border-radius:12px;padding:4px 16px 16px;margin-top:12px}
+.karta p{margin:12px 0;border-bottom:1px solid #f0e6d2;padding-bottom:12px}
+.karta b{display:block;color:var(--anor)}
+body{background:repeating-linear-gradient(90deg,#f6ecdf 0,#fdf8f1 22px,#f6ecdf 44px) fixed}
+#kirish{position:fixed;inset:0;z-index:20;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+#kirish img{width:min(80%,360px)}
 </style>
 </head>
 <body>
+<div id="kirish"><img src="logo.jpg" alt="ZOHA PARDA" onerror="this.parentNode.remove()"></div>
 <header><button id="til">RU</button><h1>ZOHA PARDA</h1></header>
 <main id="m"></main>
 <nav id="nav"></nav>
@@ -90,8 +97,11 @@ function chiz(){
   <label>${t("izoh")}<textarea id="izoh" rows="3" maxlength="500"></textarea></label>
   <p id="holat" role="status"></p><button class="asosiy" id="yubor" onclick="yubor()">${t("yubor")}</button>`;
  } else {
-  m.innerHTML=`<h2>${t("al")}</h2><p>${t("manzil")}</p><p>${t("vaqt")}</p><p><b>+998 94 804 84 84</b></p>
-  <a class="btn asosiy" href="tel:+998948048484">${t("qil")}</a> <button onclick="navigator.clipboard.writeText('+998948048484')">${t("nus")}</button>`;
+  m.innerHTML=`<h2>${t("al")}</h2><div class="karta">
+  <p><b>${L?"Адрес:":"Manzil:"}</b>${t("manzil")}</p>
+  <p><b>${L?"Время работы:":"Ish vaqti:"}</b>${t("vaqt")}</p>
+  <p><b>${L?"Номер телефона:":"Telefon raqami:"}</b>+998 94 804 84 84</p>
+  <a class="btn asosiy" href="tel:+998948048484">${t("qil")}</a> <button onclick="navigator.clipboard.writeText('+998948048484')">${t("nus")}</button></div>`;
  }
 }
 function och(k){sahifa=k;chiz();scrollTo(0,0)}
@@ -115,6 +125,7 @@ async function yubor(){
  }catch(e){h.textContent=t("xato");b.disabled=false}
 }
 chiz();
+setTimeout(()=>{const k=$("kirish");if(k){k.style.opacity=0;setTimeout(()=>k.remove(),400)}},1600);
 </script>
 </body>
 </html>
